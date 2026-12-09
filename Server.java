@@ -17,13 +17,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 
-/**
- * Study Circle SERVER (single file).
- *   java Server [port]             -> opens the server window
- *   java Server --console [port]   -> console only (also used automatically when there is no display)
- *
- * Wire protocol: one line per message, "TYPE|field|field|...", every field URL-encoded.
- */
+
 public final class Server {
 
     // ================================================================ protocol
@@ -187,7 +181,7 @@ public final class Server {
             System.err.println(friendly(e, startPort));
             return;
         }
-        System.out.println("Study Circle server running on port " + startPort);
+        System.out.println("Kollab server running on port " + startPort);
         for (String a : lanAddresses()) System.out.println("  Clients on the LAN connect to: " + a);
         System.out.println("Press Ctrl+C to stop.");
     }
@@ -257,7 +251,7 @@ public final class Server {
             if (err != null) return err;
             members.put(h, nick);
             h.send(WELCOME, nick);
-            announce(nick + " joined the study circle.");
+            announce(nick + " joined the Kollab room.");
             broadcastUsers();
             sendQueue(h);
             sendPolls(h);
@@ -281,7 +275,7 @@ public final class Server {
         synchronized void leave(Handler h) {
             String nick = members.remove(h);
             if (nick != null) {
-                announce(nick + " left the study circle.");
+                announce(nick + " left the Kollab room.");
                 broadcastUsers();
                 broadcastPolls(); // "canClose" may change if a creator left
             }
@@ -612,7 +606,7 @@ public final class Server {
         private Server server;   // null while stopped (EDT only)
 
         ServerWindow(int port) {
-            super("Study Circle - Server");
+            super("Kollab - Server Dashboard");
             logSink = value -> SwingUtilities.invokeLater(() -> appendLog(value));
             portField = new JTextField(String.valueOf(port), 6);
             setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
@@ -652,12 +646,12 @@ public final class Server {
                 candidate.start(port);
                 server = candidate;
                 showRunning(true, "Server is running on port " + port + ".", false);
-                log("Study Circle server running on port " + port);
+                log("Kollab server running on port " + port);
                 for (String address : lanAddresses()) log("LAN address: " + address);
             } catch (IOException ex) {
                 String message = friendly(ex, port);
                 showRunning(false, message, true);
-                JOptionPane.showMessageDialog(this, message, "Study Circle", JOptionPane.ERROR_MESSAGE);
+                JOptionPane.showMessageDialog(this, message, "Kollab", JOptionPane.ERROR_MESSAGE);
             }
         }
 
@@ -686,7 +680,7 @@ public final class Server {
             bar.setBackground(NAVY);
             bar.setBorder(new CompoundBorder(new LineBorder(BORDER), new EmptyBorder(3, 5, 3, 5)));
 
-            JLabel title = new JLabel("STUDY CIRCLE SERVER");
+            JLabel title = new JLabel("KOLLAB SERVER");
             title.setForeground(TEXT);
             title.setFont(new Font("Segoe UI", Font.BOLD, 18));
             JLabel port = new JLabel("PORT");
@@ -840,7 +834,7 @@ public final class Server {
                 return port;
             } catch (NumberFormatException e) {
                 JOptionPane.showMessageDialog(this, "The port must be a number from 1 to 65535.",
-                        "Study Circle", JOptionPane.ERROR_MESSAGE);
+                        "Kollab", JOptionPane.ERROR_MESSAGE);
                 return -1;
             }
         }
