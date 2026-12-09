@@ -25,14 +25,9 @@ import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 
-/**
- * Study Circle CLIENT (single file):  java Client
- * Swing window with three tabs: Chat | Question Queue | Group Polls.
- * Sockets are handled on background threads; every Swing update runs on the Event Dispatch Thread.
- */
+
 public final class Client extends JFrame {
 
-    // ================================================================ protocol (same as Server.java)
 
     private static final int DEFAULT_PORT = 5000;
 
@@ -230,7 +225,7 @@ public final class Client extends JFrame {
     }
 
     private Client() {
-        super("Study Circle - LAN Study Room");
+        super("Kollab - Collaborative Learning Network");
 
         setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
         addWindowListener(new WindowAdapter() {
@@ -319,7 +314,7 @@ public final class Client extends JFrame {
         JPanel bar = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 8));
         bar.setBackground(PANEL);
         bar.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(BORDER), BorderFactory.createEmptyBorder(8, 10, 8, 10)));
-        JLabel brand = whiteLabel("STUDY CIRCLE");
+        JLabel brand = whiteLabel("KOLLAB");
         brand.setFont(new Font("Segoe UI", Font.BOLD, 18));
         bar.add(brand);
         bar.add(whiteLabel("Server IP"));
@@ -538,31 +533,114 @@ public final class Client extends JFrame {
     }
 
     private void showNewPollDialog() {
-        JTextField q = new JTextField(28);
-        JTextField[] opts = new JTextField[4];
-        JPanel form = new JPanel(new GridLayout(0, 1, 0, 4));
+        JTextField questionField = new JTextField(28);
+        JTextField[] optionFields = new JTextField[4];
+
+        JDialog dialog = new JDialog(this, "Kollab | Create Group Poll", true);
+        dialog.setUndecorated(true);
+
+        JPanel root = new JPanel(new BorderLayout());
+        root.setBackground(PANEL);
+        root.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(new Color(55, 125, 205), 2),
+                BorderFactory.createEmptyBorder(0, 0, 0, 0)
+        ));
+
+        JPanel header = new JPanel(new BorderLayout(12, 0));
+        header.setBackground(new Color(13, 24, 48));
+        header.setBorder(BorderFactory.createEmptyBorder(15, 20, 15, 14));
+
+        JLabel title = new JLabel("KOLLAB  |  CREATE GROUP POLL");
+        title.setForeground(Color.WHITE);
+        title.setFont(new Font("SansSerif", Font.BOLD, 17));
+        header.add(title, BorderLayout.CENTER);
+
+        JButton closeButton = new JButton("X");
+        closeButton.setForeground(Color.WHITE);
+        closeButton.setBackground(new Color(13, 153, 143));
+        closeButton.setFont(new Font("SansSerif", Font.BOLD, 15));
+        closeButton.setFocusPainted(false);
+        closeButton.setBorder(BorderFactory.createEmptyBorder(7, 13, 7, 13));
+        closeButton.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        closeButton.addActionListener(e -> dialog.dispose());
+        header.add(closeButton, BorderLayout.EAST);
+
+        JPanel form = new JPanel();
+        form.setLayout(new BoxLayout(form, BoxLayout.Y_AXIS));
         form.setBackground(PANEL);
-        JLabel pollQuestionLabel = new JLabel("Poll question:");
-        pollQuestionLabel.setForeground(TEXT);
-        form.add(pollQuestionLabel);
-        styleField(q);
-        form.add(q);
-        for (int i = 0; i < opts.length; i++) {
-            opts[i] = new JTextField(28);
-            JLabel optionLabel = new JLabel("Option " + (i + 1) + (i < 2 ? " (required)" : " (optional)") + ":");
+        form.setBorder(BorderFactory.createEmptyBorder(20, 22, 18, 22));
+
+        JLabel questionLabel = new JLabel("Poll question");
+        questionLabel.setForeground(TEXT);
+        questionLabel.setFont(new Font("SansSerif", Font.BOLD, 14));
+        questionLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        form.add(questionLabel);
+        form.add(Box.createVerticalStrut(7));
+
+        styleField(questionField);
+        questionField.setMaximumSize(new Dimension(Integer.MAX_VALUE, 42));
+        questionField.setAlignmentX(Component.LEFT_ALIGNMENT);
+        form.add(questionField);
+        form.add(Box.createVerticalStrut(17));
+
+        for (int i = 0; i < optionFields.length; i++) {
+            optionFields[i] = new JTextField(28);
+
+            JLabel optionLabel = new JLabel("Option " + (i + 1) +
+                    (i < 2 ? "  (required)" : "  (optional)"));
             optionLabel.setForeground(TEXT);
+            optionLabel.setFont(new Font("SansSerif", Font.BOLD, 14));
+            optionLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
             form.add(optionLabel);
-            styleField(opts[i]);
-            form.add(opts[i]);
+            form.add(Box.createVerticalStrut(7));
+
+            styleField(optionFields[i]);
+            optionFields[i].setMaximumSize(new Dimension(Integer.MAX_VALUE, 42));
+            optionFields[i].setAlignmentX(Component.LEFT_ALIGNMENT);
+            form.add(optionFields[i]);
+            form.add(Box.createVerticalStrut(15));
         }
-        UIManager.put("OptionPane.background", PANEL);
-        UIManager.put("Panel.background", PANEL);
-        UIManager.put("OptionPane.messageForeground", TEXT);
-        int result = JOptionPane.showConfirmDialog(this, form, "New poll", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
-        if (result != JOptionPane.OK_OPTION) return;
-        List<String> options = new ArrayList<>();
-        for (JTextField f : opts) if (!f.getText().isBlank()) options.add(f.getText().trim());
-        onNewPoll(q.getText(), options);
+
+        JPanel footer = new JPanel(new FlowLayout(FlowLayout.CENTER, 14, 15));
+        footer.setBackground(new Color(20, 25, 43));
+        footer.setBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, BORDER));
+
+        JButton createButton = new JButton("CREATE POLL");
+        styleButton(createButton, GREEN);
+        createButton.setFont(new Font("SansSerif", Font.BOLD, 14));
+        createButton.setPreferredSize(new Dimension(190, 44));
+
+        JButton cancelButton = new JButton("CANCEL");
+        styleButton(cancelButton, new Color(55, 91, 151));
+        cancelButton.setFont(new Font("SansSerif", Font.BOLD, 14));
+        cancelButton.setPreferredSize(new Dimension(150, 44));
+
+        createButton.addActionListener(e -> {
+            List<String> options = new ArrayList<>();
+            for (JTextField field : optionFields) {
+                if (!field.getText().isBlank()) {
+                    options.add(field.getText().trim());
+                }
+            }
+            String question = questionField.getText().trim();
+            dialog.dispose();
+            onNewPoll(question, options);
+        });
+
+        cancelButton.addActionListener(e -> dialog.dispose());
+        footer.add(createButton);
+        footer.add(cancelButton);
+
+        root.add(header, BorderLayout.NORTH);
+        root.add(form, BorderLayout.CENTER);
+        root.add(footer, BorderLayout.SOUTH);
+
+        dialog.setContentPane(root);
+        dialog.setSize(560, 650);
+        dialog.setMinimumSize(new Dimension(520, 620));
+        dialog.setLocationRelativeTo(this);
+        dialog.getRootPane().setDefaultButton(createButton);
+        dialog.setVisible(true);
     }
 
     // ================================================================ user actions
@@ -745,7 +823,7 @@ public final class Client extends JFrame {
         nickname = "";
         connectionChanged(false, "");
         if (exiting) {
-            systemMessage(now(), "You left the study circle.", false);
+            systemMessage(now(), "You left the Kollab room.", false);
         } else if (wasJoined) {
             systemMessage(now(), "Connection lost: " + reason + ". You can reconnect from the top bar.", true);
             showError("Connection to the server was lost (" + reason + ").");
@@ -803,7 +881,7 @@ public final class Client extends JFrame {
     // ================================================================ updating the screen (EDT)
 
     private void showError(String message) {
-        JOptionPane.showMessageDialog(this, message, "Study Circle", JOptionPane.ERROR_MESSAGE);
+        JOptionPane.showMessageDialog(this, message, "Kollab", JOptionPane.ERROR_MESSAGE);
     }
 
     private void showNotice(String message, boolean error) {
