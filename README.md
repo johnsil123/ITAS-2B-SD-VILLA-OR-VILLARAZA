@@ -130,28 +130,30 @@ Manual: `javac -d out Server.java Client.java`, then `java -cp out Server` and `
 
 ## 8\. Screenshots  *(replace with your own, stored in `/docs`)*
 
+![Connect and Chat](Screenshots/connect-and-chat.png)
 
 
 
-
-  – three clients chatting, online list
-
+-three clients chatting, online list
 
 
+![Question Queue](Screenshots/question-queue.png)
 
 
-queue synchronized on two clients
+-queue synchronized on two clients
 
 
 
+![Group Poll](Screenshots/group-poll.png)
 
 – poll with live results on two clients
 
 
 
 
+![IP Address Error](Screenshots/error-ipaddress.png)
 
-
+![Duplicate Nickname Error](Screenshots/error-duplicate-nickname.png)
 
 
 – unavailable server / duplicate nickname error
